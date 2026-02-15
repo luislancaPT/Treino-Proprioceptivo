@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Treino Semanal Proprioceptivo | Programa de 6 Meses</title>
-    <meta name="description" content="Programa completo de treino proprioceptivo de 24 semanas com exercícios ilustrados e guia vocal.">
+    <title>Treino Semanal Proprioceptivo | Escola de Lisboa - APTCFY-JF Areeiro</title>
+    <meta name="description" content="Programa de treino proprioceptivo de 24 semanas - Escola de Lisboa APTCFY-JF Areeiro">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -24,10 +24,303 @@ const { useState, useEffect, useRef, useCallback } = React;
 
 // ============================================
 // TREINO SEMANAL PROPRIOCEPTIVO
-// Programa Completo de 24 Semanas (6 Meses)
-// VERSÃO 3.0 - Linguagem Simples + Progressões
+// Escola de Lisboa - APTCFY-JF Areeiro
+// VERSÃO 4.0 - Com Disclaimer Legal e Registo
 // ============================================
 
+// COMPONENTE DE DISCLAIMER E REGISTO
+const DisclaimerScreen = ({ onAccept }) => {
+  const [formData, setFormData] = useState({
+    nome: '',
+    email: '',
+    aceitaTermos: false,
+    confirmaEscola: false,
+    confirmaIdade: false
+  });
+  const [errors, setErrors] = useState({});
+  const [showFullTerms, setShowFullTerms] = useState(false);
+
+  const validateEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const newErrors = {};
+    
+    if (!formData.nome.trim() || formData.nome.trim().length < 3) {
+      newErrors.nome = 'Por favor, introduza o seu nome completo';
+    }
+    if (!formData.email.trim() || !validateEmail(formData.email)) {
+      newErrors.email = 'Por favor, introduza um email válido';
+    }
+    if (!formData.aceitaTermos) {
+      newErrors.aceitaTermos = 'Deve aceitar os termos e condições';
+    }
+    if (!formData.confirmaEscola) {
+      newErrors.confirmaEscola = 'Deve confirmar que pertence à Escola de Lisboa';
+    }
+    if (!formData.confirmaIdade) {
+      newErrors.confirmaIdade = 'Deve confirmar que tem idade legal';
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      // Guardar dados do utilizador
+      const userData = {
+        nome: formData.nome.trim(),
+        email: formData.email.trim().toLowerCase(),
+        dataAceitacao: new Date().toISOString(),
+        versaoTermos: '1.0'
+      };
+      localStorage.setItem('treino_proprioceptivo_user', JSON.stringify(userData));
+      onAccept(userData);
+    }
+  };
+
+  const currentDate = new Date().toLocaleDateString('pt-PT', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[95vh] overflow-y-auto">
+        {/* Cabeçalho */}
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-t-2xl">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center">
+              <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="5" r="3"/><path d="M12 8v8m-4 4l4-4 4 4"/>
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Treino Semanal Proprioceptivo</h1>
+              <p className="text-indigo-200 text-sm">Escola de Lisboa - APTCFY-JF Areeiro</p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Aviso de Acesso Restrito */}
+          <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
+            <div className="flex items-start gap-3">
+              <span className="text-2xl">⚠️</span>
+              <div>
+                <h2 className="font-bold text-amber-800">Acesso Restrito</h2>
+                <p className="text-amber-700 text-sm mt-1">
+                  Esta aplicação é de uso exclusivo dos alunos e formandos da <strong>Escola de Lisboa da APTCFY-JF Areeiro</strong>. 
+                  A partilha ou divulgação a terceiros não autorizados é expressamente proibida.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Disclaimer Legal */}
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-bold text-gray-800 flex items-center gap-2">
+                <span>📋</span> Termos e Condições de Utilização
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowFullTerms(!showFullTerms)}
+                className="text-indigo-600 text-sm hover:underline"
+              >
+                {showFullTerms ? 'Ver resumo' : 'Ver completo'}
+              </button>
+            </div>
+
+            {!showFullTerms ? (
+              <div className="text-sm text-gray-600 space-y-2">
+                <p><strong>Resumo dos principais pontos:</strong></p>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>Esta aplicação tem caráter <strong>exclusivamente informativo e educativo</strong></li>
+                  <li>Não substitui aconselhamento médico ou terapêutico profissional</li>
+                  <li>O autor não se responsabiliza por lesões ou prejuízos</li>
+                  <li>Uso restrito à Escola de Lisboa da APTCFY-JF Areeiro</li>
+                  <li>Os seus dados são tratados conforme o RGPD</li>
+                </ul>
+              </div>
+            ) : (
+              <div className="text-xs text-gray-600 space-y-4 max-h-64 overflow-y-auto pr-2">
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">1. NATUREZA INFORMATIVA</h3>
+                  <p>A presente aplicação "Treino Semanal Proprioceptivo" (doravante "Aplicação") é disponibilizada pela Escola de Lisboa da APTCFY-JF Areeiro com caráter exclusivamente informativo e educativo. Os conteúdos apresentados, incluindo exercícios, descrições, ilustrações e orientações, destinam-se apenas a fins de informação geral e não constituem, em caso algum, aconselhamento médico, fisioterapêutico, terapêutico ou de saúde individualizado.</p>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">2. EXCLUSÃO DE FINS TERAPÊUTICOS</h3>
+                  <p>A Aplicação NÃO se destina a diagnosticar, tratar, curar ou prevenir qualquer doença, lesão ou condição de saúde. Os exercícios apresentados não substituem a consulta, avaliação ou tratamento por profissionais de saúde devidamente habilitados, incluindo médicos, fisioterapeutas, ou outros técnicos de saúde legalmente reconhecidos em Portugal.</p>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">3. EXCLUSÃO DE RESPONSABILIDADE</h3>
+                  <p>Nos termos do artigo 483.º e seguintes do Código Civil Português, o autor, a Escola de Lisboa da APTCFY-JF Areeiro, os seus representantes, colaboradores, formadores e quaisquer entidades associadas:</p>
+                  <ul className="list-disc pl-4 mt-1 space-y-1">
+                    <li>Não assumem qualquer responsabilidade por danos, lesões, prejuízos ou quaisquer consequências adversas, diretas ou indiretas, resultantes da utilização desta Aplicação;</li>
+                    <li>Não garantem a adequação dos exercícios às condições físicas individuais de cada utilizador;</li>
+                    <li>Não podem ser responsabilizados por interpretações incorretas dos conteúdos ou pela execução inadequada dos exercícios;</li>
+                    <li>Excluem toda e qualquer responsabilidade por danos patrimoniais ou não patrimoniais decorrentes do uso da Aplicação.</li>
+                  </ul>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">4. ASSUNÇÃO DE RISCO</h3>
+                  <p>O utilizador reconhece e aceita que a prática de exercício físico envolve riscos inerentes, incluindo mas não limitado a lesões musculares, articulares, quedas ou agravamento de condições pré-existentes. Ao utilizar esta Aplicação, o utilizador assume inteira e exclusivamente os riscos associados à prática dos exercícios demonstrados.</p>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">5. RECOMENDAÇÕES DE SEGURANÇA</h3>
+                  <p>O utilizador compromete-se a:</p>
+                  <ul className="list-disc pl-4 mt-1 space-y-1">
+                    <li>Consultar um médico antes de iniciar qualquer programa de exercício físico;</li>
+                    <li>Informar o seu médico ou terapeuta sobre a utilização desta Aplicação;</li>
+                    <li>Interromper imediatamente a prática em caso de dor, desconforto ou qualquer sintoma adverso;</li>
+                    <li>Adaptar os exercícios às suas capacidades e limitações individuais;</li>
+                    <li>Praticar os exercícios em ambiente seguro e, quando indicado, com supervisão adequada.</li>
+                  </ul>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">6. RESTRIÇÃO DE ACESSO E CONFIDENCIALIDADE</h3>
+                  <p>Esta Aplicação é de uso exclusivo dos alunos, formandos e membros autorizados da Escola de Lisboa da APTCFY-JF Areeiro. O utilizador compromete-se a:</p>
+                  <ul className="list-disc pl-4 mt-1 space-y-1">
+                    <li>Não partilhar, divulgar ou disponibilizar a Aplicação ou os seus conteúdos a terceiros;</li>
+                    <li>Não reproduzir, copiar, modificar ou distribuir os conteúdos sem autorização expressa;</li>
+                    <li>Manter confidenciais os dados de acesso à Aplicação.</li>
+                  </ul>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">7. PROTEÇÃO DE DADOS PESSOAIS</h3>
+                  <p>Em conformidade com o Regulamento Geral sobre a Proteção de Dados (RGPD) - Regulamento (UE) 2016/679 - e a Lei n.º 58/2019 de 8 de agosto:</p>
+                  <ul className="list-disc pl-4 mt-1 space-y-1">
+                    <li>Os dados recolhidos (nome e email) são utilizados exclusivamente para registo de utilização e comunicações relacionadas com a Aplicação;</li>
+                    <li>Os dados são armazenados localmente no dispositivo do utilizador;</li>
+                    <li>O utilizador tem direito de acesso, retificação, apagamento e portabilidade dos seus dados;</li>
+                    <li>Para exercer estes direitos, contacte a Escola de Lisboa da APTCFY-JF Areeiro.</li>
+                  </ul>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">8. PROPRIEDADE INTELECTUAL</h3>
+                  <p>Todos os conteúdos da Aplicação, incluindo textos, ilustrações, design e código, são propriedade da Escola de Lisboa da APTCFY-JF Areeiro ou dos seus licenciantes, estando protegidos pelo Código do Direito de Autor e dos Direitos Conexos (CDADC).</p>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">9. LEI APLICÁVEL E FORO COMPETENTE</h3>
+                  <p>Os presentes Termos e Condições regem-se pela lei portuguesa. Para resolução de quaisquer litígios emergentes da utilização da Aplicação, será competente o foro da comarca de Lisboa, com expressa renúncia a qualquer outro.</p>
+                </section>
+
+                <section>
+                  <h3 className="font-bold text-gray-800 mb-1">10. ACEITAÇÃO DOS TERMOS</h3>
+                  <p>Ao utilizar esta Aplicação, o utilizador declara ter lido, compreendido e aceite integralmente os presentes Termos e Condições, vinculando-se ao seu cumprimento.</p>
+                </section>
+
+                <p className="text-gray-500 italic mt-4">Última atualização: {currentDate}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Formulário de Registo */}
+          <div className="space-y-4">
+            <h2 className="font-bold text-gray-800 flex items-center gap-2">
+              <span>👤</span> Registo de Utilizador
+            </h2>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nome Completo <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={formData.nome}
+                onChange={(e) => setFormData({...formData, nome: e.target.value})}
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${errors.nome ? 'border-red-500' : 'border-gray-300'}`}
+                placeholder="Introduza o seu nome completo"
+              />
+              {errors.nome && <p className="text-red-500 text-xs mt-1">{errors.nome}</p>}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                placeholder="seu.email@exemplo.com"
+              />
+              {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+              <p className="text-gray-500 text-xs mt-1">O email será usado apenas para registo de utilização</p>
+            </div>
+          </div>
+
+          {/* Checkboxes de Confirmação */}
+          <div className="space-y-3">
+            <label className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${formData.confirmaEscola ? 'bg-indigo-50 border-indigo-300' : 'bg-white border-gray-200'} ${errors.confirmaEscola ? 'border-red-500' : ''}`}>
+              <input
+                type="checkbox"
+                checked={formData.confirmaEscola}
+                onChange={(e) => setFormData({...formData, confirmaEscola: e.target.checked})}
+                className="mt-1 w-5 h-5 text-indigo-600 rounded"
+              />
+              <span className="text-sm text-gray-700">
+                Confirmo que sou aluno/formando ou membro autorizado da <strong>Escola de Lisboa da APTCFY-JF Areeiro</strong> e comprometo-me a não partilhar esta aplicação com terceiros. <span className="text-red-500">*</span>
+              </span>
+            </label>
+            {errors.confirmaEscola && <p className="text-red-500 text-xs ml-8">{errors.confirmaEscola}</p>}
+
+            <label className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${formData.confirmaIdade ? 'bg-indigo-50 border-indigo-300' : 'bg-white border-gray-200'} ${errors.confirmaIdade ? 'border-red-500' : ''}`}>
+              <input
+                type="checkbox"
+                checked={formData.confirmaIdade}
+                onChange={(e) => setFormData({...formData, confirmaIdade: e.target.checked})}
+                className="mt-1 w-5 h-5 text-indigo-600 rounded"
+              />
+              <span className="text-sm text-gray-700">
+                Declaro ter 18 anos ou mais, ou ter autorização do meu representante legal para utilizar esta aplicação. <span className="text-red-500">*</span>
+              </span>
+            </label>
+            {errors.confirmaIdade && <p className="text-red-500 text-xs ml-8">{errors.confirmaIdade}</p>}
+
+            <label className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${formData.aceitaTermos ? 'bg-indigo-50 border-indigo-300' : 'bg-white border-gray-200'} ${errors.aceitaTermos ? 'border-red-500' : ''}`}>
+              <input
+                type="checkbox"
+                checked={formData.aceitaTermos}
+                onChange={(e) => setFormData({...formData, aceitaTermos: e.target.checked})}
+                className="mt-1 w-5 h-5 text-indigo-600 rounded"
+              />
+              <span className="text-sm text-gray-700">
+                Li, compreendi e aceito os <strong>Termos e Condições de Utilização</strong>. Reconheço que esta aplicação tem caráter exclusivamente informativo, não substitui aconselhamento médico ou terapêutico, e assumo inteira responsabilidade pelos riscos associados à prática dos exercícios. <span className="text-red-500">*</span>
+              </span>
+            </label>
+            {errors.aceitaTermos && <p className="text-red-500 text-xs ml-8">{errors.aceitaTermos}</p>}
+          </div>
+
+          {/* Botão de Submissão */}
+          <button
+            type="submit"
+            className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all shadow-lg"
+          >
+            Aceitar e Continuar
+          </button>
+
+          <p className="text-center text-xs text-gray-500">
+            Ao continuar, os seus dados serão armazenados localmente no seu dispositivo
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// DADOS DO PROGRAMA
 const PROGRAM_DATA = {
   phase1: {
     name: "Fase 1: Bases",
@@ -382,7 +675,7 @@ const PROGRAM_DATA = {
         name: "Caminhar em Linha Fina", 
         duration: 60, 
         sets: 3, 
-        description: "Caminhe sobre uma linha muito fina, trave, ou slackline se tiver.", 
+        description: "Caminhe sobre uma linha muito fina, trave baixa, ou slackline se tiver.", 
         progression: ["Sem 19-20: Com apoio de alguém", "Sem 21-22: Sem apoio", "Sem 23-24: Enquanto faz outra tarefa"], 
         muscles: ["Equilíbrio fino", "Concentração"], 
         cues: ["Olhe para longe, não para os pés", "Braços abertos ajudam", "Passos muito pequenos", "Respire calmamente", "Tenha paciência, vai melhorar"],
@@ -403,7 +696,7 @@ const PROGRAM_DATA = {
   }
 };
 
-// ILUSTRAÇÕES SVG ÚNICAS PARA CADA EXERCÍCIO
+// ILUSTRAÇÕES SVG
 const ExerciseIllustration = ({ exerciseId }) => {
   const getColor = () => {
     if (exerciseId.startsWith('f1')) return '#6366F1';
@@ -414,412 +707,48 @@ const ExerciseIllustration = ({ exerciseId }) => {
   const c = getColor();
   
   const illustrations = {
-    // FASE 1
-    f1_1: ( // Equilíbrio com Dois Pés
-      <g>
-        <ellipse cx="100" cy="40" rx="16" ry="18" fill={c}/>
-        <rect x="88" y="58" width="24" height="45" rx="4" fill={c}/>
-        <line x1="100" y1="58" x2="75" y2="85" stroke={c} strokeWidth="8" strokeLinecap="round"/>
-        <line x1="100" y1="58" x2="125" y2="85" stroke={c} strokeWidth="8" strokeLinecap="round"/>
-        <rect x="70" y="100" width="14" height="55" rx="3" fill={c}/>
-        <rect x="116" y="100" width="14" height="55" rx="3" fill={c}/>
-        <ellipse cx="77" cy="158" rx="12" ry="4" fill={c}/>
-        <ellipse cx="123" cy="158" rx="12" ry="4" fill={c}/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f1_2: ( // Equilíbrio numa Perna
-      <g>
-        <ellipse cx="95" cy="40" rx="16" ry="18" fill={c}/>
-        <rect x="83" y="58" width="24" height="45" rx="4" fill={c}/>
-        <line x1="95" y1="58" x2="70" y2="80" stroke={c} strokeWidth="8" strokeLinecap="round"/>
-        <line x1="95" y1="58" x2="120" y2="80" stroke={c} strokeWidth="8" strokeLinecap="round"/>
-        <rect x="88" y="100" width="14" height="55" rx="3" fill={c}/>
-        <rect x="108" y="100" width="14" height="30" rx="3" fill={c} transform="rotate(80 115 115)"/>
-        <ellipse cx="95" cy="158" rx="12" ry="4" fill={c}/>
-        <text x="140" y="120" fill="#10B981" fontSize="20">✓</text>
-      </g>
-    ),
-    f1_3: ( // Balançar o Peso
-      <g>
-        <ellipse cx="115" cy="45" rx="15" ry="17" fill={c}/>
-        <rect x="103" y="62" width="24" height="42" rx="4" fill={c} transform="rotate(10 115 83)"/>
-        <line x1="115" y1="62" x2="90" y2="82" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="115" y1="62" x2="140" y2="78" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="95" y="100" width="13" height="50" rx="3" fill={c}/>
-        <rect x="122" y="100" width="13" height="50" rx="3" fill={c}/>
-        <path d="M50 90 Q100 70 150 90" stroke="#10B981" strokeWidth="3" fill="none"/>
-        <polygon points="50,90 45,82 55,85" fill="#10B981"/>
-        <polygon points="150,90 155,82 145,85" fill="#10B981"/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f1_4: ( // Alcançar em Várias Direções
-      <g>
-        <ellipse cx="90" cy="50" rx="15" ry="17" fill={c}/>
-        <rect x="78" y="67" width="24" height="40" rx="4" fill={c} transform="rotate(-15 90 87)"/>
-        <line x1="90" y1="67" x2="55" y2="55" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="90" y1="67" x2="115" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="85" y="105" width="13" height="50" rx="3" fill={c}/>
-        <rect x="100" y="100" width="13" height="40" rx="3" fill={c} transform="rotate(-50 106 120)"/>
-        <circle cx="45" cy="50" r="10" fill="#10B981" opacity="0.4"/>
-        <circle cx="145" cy="90" r="10" fill="#10B981" opacity="0.4"/>
-        <circle cx="55" cy="130" r="10" fill="#10B981" opacity="0.4"/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f1_5: ( // Caminhar em Linha
-      <g>
-        <line x1="30" y1="160" x2="170" y2="160" stroke="#10B981" strokeWidth="4"/>
-        <ellipse cx="120" cy="45" rx="14" ry="16" fill={c}/>
-        <rect x="108" y="61" width="24" height="38" rx="4" fill={c}/>
-        <line x1="120" y1="61" x2="100" y2="78" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="120" y1="61" x2="140" y2="78" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="100" y="96" width="12" height="42" rx="3" fill={c} transform="rotate(12 106 117)"/>
-        <rect x="124" y="96" width="12" height="48" rx="3" fill={c} transform="rotate(-5 130 120)"/>
-        <ellipse cx="92" cy="158" rx="10" ry="4" fill={c}/>
-        <ellipse cx="132" cy="158" rx="10" ry="4" fill={c}/>
-      </g>
-    ),
-    f1_6: ( // Rodar o Tronco
-      <g>
-        <ellipse cx="100" cy="42" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="59" width="24" height="42" rx="4" fill={c}/>
-        <line x1="100" y1="59" x2="60" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="59" x2="140" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="80" y="98" width="13" height="52" rx="3" fill={c}/>
-        <rect x="107" y="98" width="13" height="52" rx="3" fill={c}/>
-        <path d="M55 55 A50 50 0 0 1 145 55" stroke="#F59E0B" strokeWidth="3" fill="none"/>
-        <polygon points="145,55 150,47 152,60" fill="#F59E0B"/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f1_7: ( // Subir nas Pontas dos Pés
-      <g>
-        <ellipse cx="100" cy="28" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="45" width="24" height="42" rx="4" fill={c}/>
-        <line x1="100" y1="45" x2="75" y2="68" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="45" x2="125" y2="68" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="82" y="84" width="13" height="50" rx="3" fill={c}/>
-        <rect x="105" y="84" width="13" height="50" rx="3" fill={c}/>
-        <ellipse cx="88" cy="138" rx="8" ry="14" fill={c}/>
-        <ellipse cx="112" cy="138" rx="8" ry="14" fill={c}/>
-        <path d="M75 158 L125 158" stroke="#D1D5DB" strokeWidth="2"/>
-        <path d="M88 136 L88 158" stroke="#10B981" strokeWidth="2" strokeDasharray="4"/>
-        <path d="M112 136 L112 158" stroke="#10B981" strokeWidth="2" strokeDasharray="4"/>
-      </g>
-    ),
-    
-    // FASE 2
-    f2_1: ( // Equilíbrio em Almofada
-      <g>
-        <ellipse cx="100" cy="152" rx="48" ry="14" fill="#60A5FA"/>
-        <ellipse cx="100" cy="148" rx="42" ry="10" fill="#93C5FD"/>
-        <ellipse cx="100" cy="40" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="57" width="24" height="40" rx="4" fill={c}/>
-        <line x1="100" y1="57" x2="78" y2="75" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="57" x2="122" y2="75" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="82" y="94" width="13" height="50" rx="3" fill={c}/>
-        <rect x="105" y="94" width="13" height="50" rx="3" fill={c}/>
-      </g>
-    ),
-    f2_2: ( // Equilíbrio em Superfície Instável
-      <g>
-        <path d="M50 152 Q100 115 150 152" fill="#8B5CF6"/>
-        <rect x="50" y="152" width="100" height="8" rx="2" fill="#6D28D9"/>
-        <ellipse cx="100" cy="38" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="55" width="24" height="38" rx="4" fill={c}/>
-        <line x1="100" y1="55" x2="78" y2="72" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="55" x2="122" y2="72" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="80" y="90" width="13" height="40" rx="3" fill={c}/>
-        <rect x="107" y="90" width="13" height="40" rx="3" fill={c}/>
-        <text x="100" y="175" textAnchor="middle" fill="#6B7280" fontSize="10">BOSU ou almofadas</text>
-      </g>
-    ),
-    f2_3: ( // Agachamento em Almofada
-      <g>
-        <ellipse cx="100" cy="155" rx="45" ry="12" fill="#93C5FD"/>
-        <ellipse cx="100" cy="55" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="72" width="24" height="30" rx="4" fill={c}/>
-        <line x1="100" y1="72" x2="75" y2="82" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="72" x2="125" y2="82" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="70" y="98" width="13" height="28" rx="3" fill={c} transform="rotate(-35 76 112)"/>
-        <rect x="117" y="98" width="13" height="28" rx="3" fill={c} transform="rotate(35 124 112)"/>
-        <rect x="58" y="122" width="13" height="28" rx="3" fill={c}/>
-        <rect x="129" y="122" width="13" height="28" rx="3" fill={c}/>
-      </g>
-    ),
-    f2_4: ( // Passo à Frente (Afundo)
-      <g>
-        <ellipse cx="85" cy="42" rx="15" ry="17" fill={c}/>
-        <rect x="73" y="59" width="24" height="38" rx="4" fill={c}/>
-        <line x1="85" y1="59" x2="65" y2="77" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="85" y1="59" x2="105" y2="77" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="52" y="92" width="13" height="30" rx="3" fill={c} transform="rotate(-25 58 107)"/>
-        <rect x="48" y="118" width="13" height="38" rx="3" fill={c}/>
-        <rect x="92" y="92" width="13" height="38" rx="3" fill={c} transform="rotate(55 98 111)"/>
-        <rect x="118" y="122" width="13" height="32" rx="3" fill={c} transform="rotate(-12 124 138)"/>
-        <ellipse cx="55" cy="158" rx="10" ry="4" fill={c}/>
-        <ellipse cx="138" cy="155" rx="10" ry="4" fill={c}/>
-        <path d="M40 165 L160 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f2_5: ( // Equilíbrio com Movimento de Braços
-      <g>
-        <ellipse cx="100" cy="40" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="57" width="24" height="42" rx="4" fill={c}/>
-        <line x1="100" y1="57" x2="55" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="57" x2="145" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="92" y="96" width="13" height="55" rx="3" fill={c}/>
-        <rect x="110" y="92" width="13" height="35" rx="3" fill={c} transform="rotate(75 116 109)"/>
-        <ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/>
-        <path d="M50 45 Q55 30 65 35" stroke="#F59E0B" strokeWidth="2" fill="none"/>
-        <path d="M150 45 Q145 30 135 35" stroke="#F59E0B" strokeWidth="2" fill="none"/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f2_6: ( // Apanhar e Lançar Bola
-      <g>
-        <ellipse cx="90" cy="45" rx="15" ry="17" fill={c}/>
-        <rect x="78" y="62" width="24" height="40" rx="4" fill={c}/>
-        <line x1="90" y1="62" x2="125" y2="48" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="90" y1="62" x2="65" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="85" y="100" width="13" height="52" rx="3" fill={c}/>
-        <rect x="102" y="95" width="13" height="32" rx="3" fill={c} transform="rotate(80 108 111)"/>
-        <circle cx="145" cy="38" r="18" fill="#EF4444"/>
-        <path d="M145 38 Q155 30 158 45" stroke="white" strokeWidth="2" fill="none"/>
-        <ellipse cx="92" cy="155" rx="10" ry="4" fill={c}/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f2_7: ( // Subir Degrau com Pausa
-      <g>
-        <rect x="70" y="125" width="75" height="35" rx="3" fill="#9CA3AF"/>
-        <ellipse cx="105" cy="32" rx="15" ry="17" fill={c}/>
-        <rect x="93" y="49" width="24" height="38" rx="4" fill={c}/>
-        <line x1="105" y1="49" x2="83" y2="67" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="105" y1="49" x2="127" y2="67" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="93" y="84" width="13" height="38" rx="3" fill={c}/>
-        <rect x="113" y="95" width="13" height="28" rx="3" fill={c} transform="rotate(18 119 109)"/>
-        <ellipse cx="140" cy="158" rx="10" ry="4" fill={c}/>
-        <path d="M50 165 L160 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    
-    // FASE 3
-    f3_1: ( // Superfície Muito Instável
-      <g>
-        <rect x="50" y="138" width="100" height="10" rx="2" fill="#1F2937"/>
-        <path d="M50 148 Q100 178 150 148" fill="#6D28D9"/>
-        <ellipse cx="100" cy="32" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="49" width="24" height="35" rx="4" fill={c}/>
-        <line x1="100" y1="49" x2="75" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="49" x2="125" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="80" y="81" width="13" height="52" rx="3" fill={c}/>
-        <rect x="107" y="81" width="13" height="52" rx="3" fill={c}/>
-        <text x="100" y="175" textAnchor="middle" fill="#6B7280" fontSize="9">BOSU invertido</text>
-      </g>
-    ),
-    f3_2: ( // Saltos com Paragem
-      <g>
-        <ellipse cx="100" cy="32" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="49" width="24" height="35" rx="4" fill={c}/>
-        <line x1="100" y1="49" x2="68" y2="40" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="49" x2="132" y2="40" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="76" y="81" width="13" height="35" rx="3" fill={c} transform="rotate(-22 82 98)"/>
-        <rect x="111" y="81" width="13" height="35" rx="3" fill={c} transform="rotate(22 118 98)"/>
-        <path d="M82 140 Q100 95 118 140" stroke="#10B981" strokeWidth="3" fill="none" strokeDasharray="5"/>
-        <rect x="55" y="145" width="90" height="8" rx="2" fill="#D1D5DB"/>
-        <text x="100" y="170" textAnchor="middle" fill="#10B981" fontSize="11" fontWeight="bold">PAUSA 3s</text>
-      </g>
-    ),
-    f3_3: ( // Reação Rápida
-      <g>
-        <rect x="30" y="30" width="140" height="125" rx="8" fill="none" stroke="#E5E7EB" strokeWidth="3"/>
-        <circle cx="55" cy="55" r="15" fill="#EF4444" opacity="0.6"/>
-        <circle cx="145" cy="55" r="15" fill="#3B82F6" opacity="0.6"/>
-        <circle cx="55" cy="130" r="15" fill="#10B981" opacity="0.6"/>
-        <circle cx="145" cy="130" r="15" fill="#F59E0B" opacity="0.6"/>
-        <ellipse cx="100" cy="88" rx="13" ry="15" fill={c}/>
-        <rect x="89" y="103" width="22" height="32" rx="3" fill={c}/>
-        <path d="M100 88 L55 55" stroke={c} strokeWidth="2" strokeDasharray="5"/>
-        <path d="M100 88 L145 55" stroke={c} strokeWidth="2" strokeDasharray="5"/>
-        <path d="M100 88 L55 130" stroke={c} strokeWidth="2" strokeDasharray="5"/>
-        <path d="M100 88 L145 130" stroke={c} strokeWidth="2" strokeDasharray="5"/>
-      </g>
-    ),
-    f3_4: ( // Equilíbrio com Tarefa Dupla
-      <g>
-        <ellipse cx="100" cy="42" rx="16" ry="18" fill={c}/>
-        <rect x="88" y="60" width="24" height="42" rx="4" fill={c}/>
-        <line x1="100" y1="60" x2="75" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="60" x2="125" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="92" y="99" width="13" height="52" rx="3" fill={c}/>
-        <rect x="110" y="95" width="13" height="32" rx="3" fill={c} transform="rotate(75 116 111)"/>
-        <ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/>
-        <circle cx="50" cy="35" r="18" fill="none" stroke="#F59E0B" strokeWidth="2"/>
-        <text x="50" y="40" textAnchor="middle" fill="#F59E0B" fontSize="14" fontWeight="bold">7</text>
-        <text x="50" y="65" textAnchor="middle" fill="#6B7280" fontSize="9">-3</text>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f3_5: ( // Exercícios de Olhos Fechados
-      <g>
-        <ellipse cx="100" cy="40" rx="17" ry="19" fill={c}/>
-        <line x1="89" y1="37" x2="97" y2="37" stroke="#1F2937" strokeWidth="4" strokeLinecap="round"/>
-        <line x1="103" y1="37" x2="111" y2="37" stroke="#1F2937" strokeWidth="4" strokeLinecap="round"/>
-        <rect x="88" y="59" width="24" height="42" rx="4" fill={c}/>
-        <line x1="100" y1="59" x2="75" y2="79" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="59" x2="125" y2="79" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="92" y="98" width="13" height="52" rx="3" fill={c}/>
-        <rect x="108" y="93" width="13" height="35" rx="3" fill={c} transform="rotate(70 114 110)"/>
-        <ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/>
-        <circle cx="100" cy="40" r="28" fill="none" stroke="#F59E0B" strokeWidth="2" strokeDasharray="6"/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f3_6: ( // Equilíbrio com Elástico
-      <g>
-        <ellipse cx="100" cy="42" rx="15" ry="17" fill={c}/>
-        <rect x="88" y="59" width="24" height="42" rx="4" fill={c}/>
-        <line x1="100" y1="59" x2="145" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="59" x2="55" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="92" y="98" width="13" height="52" rx="3" fill={c}/>
-        <rect x="108" y="93" width="13" height="35" rx="3" fill={c} transform="rotate(70 114 110)"/>
-        <line x1="145" y1="50" x2="175" y2="55" stroke="#EF4444" strokeWidth="6"/>
-        <line x1="55" y1="50" x2="25" y2="55" stroke="#EF4444" strokeWidth="6"/>
-        <circle cx="175" cy="55" r="6" fill="#EF4444"/>
-        <circle cx="25" cy="55" r="6" fill="#EF4444"/>
-        <ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f3_7: ( // Inclinar numa Perna
-      <g>
-        <ellipse cx="62" cy="62" rx="14" ry="16" fill={c}/>
-        <rect x="65" y="75" width="62" height="16" rx="4" fill={c} transform="rotate(28 96 83)"/>
-        <line x1="72" y1="78" x2="52" y2="108" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="45" y="106" width="13" height="48" rx="3" fill={c}/>
-        <rect x="122" y="62" width="13" height="52" rx="3" fill={c} transform="rotate(28 128 88)"/>
-        <ellipse cx="52" cy="158" rx="10" ry="4" fill={c}/>
-        <circle cx="48" cy="118" r="10" fill="#9CA3AF" opacity="0.6"/>
-        <path d="M40 165 L160 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    
-    // FASE 4
-    f4_1: ( // Circuito Completo
-      <g>
-        <circle cx="50" cy="45" r="18" fill={c} opacity="0.35"/>
-        <circle cx="100" cy="32" r="18" fill={c} opacity="0.5"/>
-        <circle cx="150" cy="45" r="18" fill={c} opacity="0.35"/>
-        <circle cx="50" cy="115" r="18" fill={c} opacity="0.35"/>
-        <circle cx="100" cy="128" r="18" fill={c} opacity="0.5"/>
-        <circle cx="150" cy="115" r="18" fill={c} opacity="0.35"/>
-        <path d="M50 45 L100 32 L150 45 L150 115 L100 128 L50 115 Z" stroke={c} strokeWidth="3" fill="none"/>
-        <text x="100" y="85" textAnchor="middle" fill={c} fontSize="18" fontWeight="bold">1→6</text>
-      </g>
-    ),
-    f4_2: ( // Saltos em Série
-      <g>
-        <rect x="25" y="148" width="35" height="8" rx="2" fill="#D1D5DB"/>
-        <rect x="82" y="142" width="35" height="8" rx="2" fill="#D1D5DB"/>
-        <rect x="140" y="148" width="35" height="8" rx="2" fill="#D1D5DB"/>
-        <ellipse cx="100" cy="42" rx="14" ry="16" fill={c}/>
-        <rect x="88" y="58" width="24" height="32" rx="4" fill={c}/>
-        <line x1="100" y1="58" x2="68" y2="48" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <line x1="100" y1="58" x2="132" y2="48" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <rect x="78" y="87" width="12" height="32" rx="3" fill={c} transform="rotate(-25 84 103)"/>
-        <rect x="110" y="87" width="12" height="32" rx="3" fill={c} transform="rotate(25 116 103)"/>
-        <path d="M42 138 Q60 95 100 125 Q140 95 158 138" stroke="#F59E0B" strokeWidth="3" fill="none" strokeDasharray="5"/>
-      </g>
-    ),
-    f4_3: ( // Reagir a Sinais
-      <g>
-        <circle cx="45" cy="40" r="22" fill="#EF4444" opacity="0.75"/>
-        <circle cx="155" cy="40" r="22" fill="#3B82F6" opacity="0.75"/>
-        <circle cx="100" cy="148" r="22" fill="#10B981" opacity="0.75"/>
-        <ellipse cx="100" cy="82" rx="14" ry="16" fill={c}/>
-        <rect x="88" y="98" width="24" height="32" rx="4" fill={c}/>
-        <line x1="100" y1="98" x2="78" y2="112" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <line x1="100" y1="98" x2="122" y2="112" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <path d="M100 82 L45 40" stroke="#9CA3AF" strokeWidth="2" strokeDasharray="5"/>
-        <path d="M100 82 L155 40" stroke="#9CA3AF" strokeWidth="2" strokeDasharray="5"/>
-        <path d="M100 130 L100 148" stroke="#9CA3AF" strokeWidth="2" strokeDasharray="5"/>
-      </g>
-    ),
-    f4_4: ( // Movimentos do Seu Desporto
-      <g>
-        <rect x="20" y="142" width="160" height="22" rx="3" fill="#22C55E" opacity="0.5"/>
-        <ellipse cx="78" cy="48" rx="14" ry="16" fill={c}/>
-        <rect x="66" y="64" width="24" height="35" rx="4" fill={c}/>
-        <line x1="78" y1="64" x2="56" y2="78" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <line x1="78" y1="64" x2="100" y2="78" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <rect x="56" y="96" width="12" height="35" rx="3" fill={c} transform="rotate(-22 62 113)"/>
-        <rect x="88" y="96" width="12" height="42" rx="3" fill={c}/>
-        <circle cx="148" cy="115" r="18" fill="white" stroke="#1F2937" strokeWidth="2"/>
-        <path d="M148 100 L148 130 M133 115 L163 115" stroke="#1F2937" strokeWidth="1.5"/>
-        <ellipse cx="95" cy="140" rx="10" ry="4" fill={c}/>
-      </g>
-    ),
-    f4_5: ( // Empurrões Surpresa
-      <g>
-        <ellipse cx="100" cy="42" rx="16" ry="18" fill={c}/>
-        <rect x="88" y="60" width="24" height="45" rx="4" fill={c}/>
-        <line x1="100" y1="60" x2="75" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <line x1="100" y1="60" x2="125" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/>
-        <rect x="82" y="102" width="13" height="48" rx="3" fill={c}/>
-        <rect x="105" y="102" width="13" height="48" rx="3" fill={c}/>
-        <path d="M30 82 L68 82" stroke="#EF4444" strokeWidth="8" strokeLinecap="round"/>
-        <polygon points="68,82 55,72 55,92" fill="#EF4444"/>
-        <path d="M170 82 L132 82" stroke="#EF4444" strokeWidth="8" strokeLinecap="round"/>
-        <polygon points="132,82 145,72 145,92" fill="#EF4444"/>
-        <path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/>
-      </g>
-    ),
-    f4_6: ( // Caminhar em Linha Fina
-      <g>
-        <line x1="22" y1="142" x2="178" y2="142" stroke="#F59E0B" strokeWidth="6"/>
-        <circle cx="22" cy="142" r="10" fill="#92400E"/>
-        <circle cx="178" cy="142" r="10" fill="#92400E"/>
-        <ellipse cx="100" cy="48" rx="14" ry="16" fill={c}/>
-        <rect x="88" y="64" width="24" height="38" rx="4" fill={c}/>
-        <line x1="100" y1="64" x2="58" y2="52" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <line x1="100" y1="64" x2="142" y2="52" stroke={c} strokeWidth="6" strokeLinecap="round"/>
-        <rect x="88" y="100" width="12" height="38" rx="3" fill={c}/>
-        <rect x="100" y="100" width="12" height="36" rx="3" fill={c}/>
-      </g>
-    ),
-    f4_7: ( // Avaliação Final
-      <g>
-        <rect x="32" y="45" width="136" height="105" rx="10" fill="none" stroke={c} strokeWidth="5"/>
-        <text x="100" y="88" textAnchor="middle" fill={c} fontSize="20" fontWeight="bold">TESTE</text>
-        <text x="100" y="112" textAnchor="middle" fill={c} fontSize="15">FINAL</text>
-        <circle cx="100" cy="138" r="14" fill="#10B981"/>
-        <path d="M93 138 L98 143 L108 133" stroke="white" strokeWidth="4" fill="none" strokeLinecap="round"/>
-        <circle cx="52" cy="32" r="10" fill="#F59E0B"/>
-        <circle cx="148" cy="32" r="10" fill="#F59E0B"/>
-        <text x="52" y="36" textAnchor="middle" fill="white" fontSize="10" fontWeight="bold">★</text>
-        <text x="148" y="36" textAnchor="middle" fill="white" fontSize="10" fontWeight="bold">★</text>
-      </g>
-    )
+    f1_1: (<g><ellipse cx="100" cy="40" rx="16" ry="18" fill={c}/><rect x="88" y="58" width="24" height="45" rx="4" fill={c}/><line x1="100" y1="58" x2="75" y2="85" stroke={c} strokeWidth="8" strokeLinecap="round"/><line x1="100" y1="58" x2="125" y2="85" stroke={c} strokeWidth="8" strokeLinecap="round"/><rect x="70" y="100" width="14" height="55" rx="3" fill={c}/><rect x="116" y="100" width="14" height="55" rx="3" fill={c}/><ellipse cx="77" cy="158" rx="12" ry="4" fill={c}/><ellipse cx="123" cy="158" rx="12" ry="4" fill={c}/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f1_2: (<g><ellipse cx="95" cy="40" rx="16" ry="18" fill={c}/><rect x="83" y="58" width="24" height="45" rx="4" fill={c}/><line x1="95" y1="58" x2="70" y2="80" stroke={c} strokeWidth="8" strokeLinecap="round"/><line x1="95" y1="58" x2="120" y2="80" stroke={c} strokeWidth="8" strokeLinecap="round"/><rect x="88" y="100" width="14" height="55" rx="3" fill={c}/><rect x="108" y="100" width="14" height="30" rx="3" fill={c} transform="rotate(80 115 115)"/><ellipse cx="95" cy="158" rx="12" ry="4" fill={c}/><text x="140" y="120" fill="#10B981" fontSize="20">✓</text></g>),
+    f1_3: (<g><ellipse cx="115" cy="45" rx="15" ry="17" fill={c}/><rect x="103" y="62" width="24" height="42" rx="4" fill={c} transform="rotate(10 115 83)"/><line x1="115" y1="62" x2="90" y2="82" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="115" y1="62" x2="140" y2="78" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="95" y="100" width="13" height="50" rx="3" fill={c}/><rect x="122" y="100" width="13" height="50" rx="3" fill={c}/><path d="M50 90 Q100 70 150 90" stroke="#10B981" strokeWidth="3" fill="none"/><polygon points="50,90 45,82 55,85" fill="#10B981"/><polygon points="150,90 155,82 145,85" fill="#10B981"/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f1_4: (<g><ellipse cx="90" cy="50" rx="15" ry="17" fill={c}/><rect x="78" y="67" width="24" height="40" rx="4" fill={c} transform="rotate(-15 90 87)"/><line x1="90" y1="67" x2="55" y2="55" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="90" y1="67" x2="115" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="85" y="105" width="13" height="50" rx="3" fill={c}/><rect x="100" y="100" width="13" height="40" rx="3" fill={c} transform="rotate(-50 106 120)"/><circle cx="45" cy="50" r="10" fill="#10B981" opacity="0.4"/><circle cx="145" cy="90" r="10" fill="#10B981" opacity="0.4"/><circle cx="55" cy="130" r="10" fill="#10B981" opacity="0.4"/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f1_5: (<g><line x1="30" y1="160" x2="170" y2="160" stroke="#10B981" strokeWidth="4"/><ellipse cx="120" cy="45" rx="14" ry="16" fill={c}/><rect x="108" y="61" width="24" height="38" rx="4" fill={c}/><line x1="120" y1="61" x2="100" y2="78" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="120" y1="61" x2="140" y2="78" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="100" y="96" width="12" height="42" rx="3" fill={c} transform="rotate(12 106 117)"/><rect x="124" y="96" width="12" height="48" rx="3" fill={c} transform="rotate(-5 130 120)"/><ellipse cx="92" cy="158" rx="10" ry="4" fill={c}/><ellipse cx="132" cy="158" rx="10" ry="4" fill={c}/></g>),
+    f1_6: (<g><ellipse cx="100" cy="42" rx="15" ry="17" fill={c}/><rect x="88" y="59" width="24" height="42" rx="4" fill={c}/><line x1="100" y1="59" x2="60" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="59" x2="140" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="80" y="98" width="13" height="52" rx="3" fill={c}/><rect x="107" y="98" width="13" height="52" rx="3" fill={c}/><path d="M55 55 A50 50 0 0 1 145 55" stroke="#F59E0B" strokeWidth="3" fill="none"/><polygon points="145,55 150,47 152,60" fill="#F59E0B"/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f1_7: (<g><ellipse cx="100" cy="28" rx="15" ry="17" fill={c}/><rect x="88" y="45" width="24" height="42" rx="4" fill={c}/><line x1="100" y1="45" x2="75" y2="68" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="45" x2="125" y2="68" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="82" y="84" width="13" height="50" rx="3" fill={c}/><rect x="105" y="84" width="13" height="50" rx="3" fill={c}/><ellipse cx="88" cy="138" rx="8" ry="14" fill={c}/><ellipse cx="112" cy="138" rx="8" ry="14" fill={c}/><path d="M75 158 L125 158" stroke="#D1D5DB" strokeWidth="2"/></g>),
+    f2_1: (<g><ellipse cx="100" cy="152" rx="48" ry="14" fill="#60A5FA"/><ellipse cx="100" cy="148" rx="42" ry="10" fill="#93C5FD"/><ellipse cx="100" cy="40" rx="15" ry="17" fill={c}/><rect x="88" y="57" width="24" height="40" rx="4" fill={c}/><line x1="100" y1="57" x2="78" y2="75" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="57" x2="122" y2="75" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="82" y="94" width="13" height="50" rx="3" fill={c}/><rect x="105" y="94" width="13" height="50" rx="3" fill={c}/></g>),
+    f2_2: (<g><path d="M50 152 Q100 115 150 152" fill="#8B5CF6"/><rect x="50" y="152" width="100" height="8" rx="2" fill="#6D28D9"/><ellipse cx="100" cy="38" rx="15" ry="17" fill={c}/><rect x="88" y="55" width="24" height="38" rx="4" fill={c}/><line x1="100" y1="55" x2="78" y2="72" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="55" x2="122" y2="72" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="80" y="90" width="13" height="40" rx="3" fill={c}/><rect x="107" y="90" width="13" height="40" rx="3" fill={c}/></g>),
+    f2_3: (<g><ellipse cx="100" cy="155" rx="45" ry="12" fill="#93C5FD"/><ellipse cx="100" cy="55" rx="15" ry="17" fill={c}/><rect x="88" y="72" width="24" height="30" rx="4" fill={c}/><line x1="100" y1="72" x2="75" y2="82" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="72" x2="125" y2="82" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="70" y="98" width="13" height="28" rx="3" fill={c} transform="rotate(-35 76 112)"/><rect x="117" y="98" width="13" height="28" rx="3" fill={c} transform="rotate(35 124 112)"/><rect x="58" y="122" width="13" height="28" rx="3" fill={c}/><rect x="129" y="122" width="13" height="28" rx="3" fill={c}/></g>),
+    f2_4: (<g><ellipse cx="85" cy="42" rx="15" ry="17" fill={c}/><rect x="73" y="59" width="24" height="38" rx="4" fill={c}/><line x1="85" y1="59" x2="65" y2="77" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="85" y1="59" x2="105" y2="77" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="52" y="92" width="13" height="30" rx="3" fill={c} transform="rotate(-25 58 107)"/><rect x="48" y="118" width="13" height="38" rx="3" fill={c}/><rect x="92" y="92" width="13" height="38" rx="3" fill={c} transform="rotate(55 98 111)"/><rect x="118" y="122" width="13" height="32" rx="3" fill={c} transform="rotate(-12 124 138)"/><ellipse cx="55" cy="158" rx="10" ry="4" fill={c}/><ellipse cx="138" cy="155" rx="10" ry="4" fill={c}/><path d="M40 165 L160 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f2_5: (<g><ellipse cx="100" cy="40" rx="15" ry="17" fill={c}/><rect x="88" y="57" width="24" height="42" rx="4" fill={c}/><line x1="100" y1="57" x2="55" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="57" x2="145" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="92" y="96" width="13" height="55" rx="3" fill={c}/><rect x="110" y="92" width="13" height="35" rx="3" fill={c} transform="rotate(75 116 109)"/><ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f2_6: (<g><ellipse cx="90" cy="45" rx="15" ry="17" fill={c}/><rect x="78" y="62" width="24" height="40" rx="4" fill={c}/><line x1="90" y1="62" x2="125" y2="48" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="90" y1="62" x2="65" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="85" y="100" width="13" height="52" rx="3" fill={c}/><rect x="102" y="95" width="13" height="32" rx="3" fill={c} transform="rotate(80 108 111)"/><circle cx="145" cy="38" r="18" fill="#EF4444"/><ellipse cx="92" cy="155" rx="10" ry="4" fill={c}/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f2_7: (<g><rect x="70" y="125" width="75" height="35" rx="3" fill="#9CA3AF"/><ellipse cx="105" cy="32" rx="15" ry="17" fill={c}/><rect x="93" y="49" width="24" height="38" rx="4" fill={c}/><line x1="105" y1="49" x2="83" y2="67" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="105" y1="49" x2="127" y2="67" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="93" y="84" width="13" height="38" rx="3" fill={c}/><rect x="113" y="95" width="13" height="28" rx="3" fill={c} transform="rotate(18 119 109)"/><ellipse cx="140" cy="158" rx="10" ry="4" fill={c}/><path d="M50 165 L160 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f3_1: (<g><rect x="50" y="138" width="100" height="10" rx="2" fill="#1F2937"/><path d="M50 148 Q100 178 150 148" fill="#6D28D9"/><ellipse cx="100" cy="32" rx="15" ry="17" fill={c}/><rect x="88" y="49" width="24" height="35" rx="4" fill={c}/><line x1="100" y1="49" x2="75" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="49" x2="125" y2="65" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="80" y="81" width="13" height="52" rx="3" fill={c}/><rect x="107" y="81" width="13" height="52" rx="3" fill={c}/></g>),
+    f3_2: (<g><ellipse cx="100" cy="32" rx="15" ry="17" fill={c}/><rect x="88" y="49" width="24" height="35" rx="4" fill={c}/><line x1="100" y1="49" x2="68" y2="40" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="49" x2="132" y2="40" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="76" y="81" width="13" height="35" rx="3" fill={c} transform="rotate(-22 82 98)"/><rect x="111" y="81" width="13" height="35" rx="3" fill={c} transform="rotate(22 118 98)"/><path d="M82 140 Q100 95 118 140" stroke="#10B981" strokeWidth="3" fill="none" strokeDasharray="5"/><rect x="55" y="145" width="90" height="8" rx="2" fill="#D1D5DB"/></g>),
+    f3_3: (<g><rect x="30" y="30" width="140" height="125" rx="8" fill="none" stroke="#E5E7EB" strokeWidth="3"/><circle cx="55" cy="55" r="15" fill="#EF4444" opacity="0.6"/><circle cx="145" cy="55" r="15" fill="#3B82F6" opacity="0.6"/><circle cx="55" cy="130" r="15" fill="#10B981" opacity="0.6"/><circle cx="145" cy="130" r="15" fill="#F59E0B" opacity="0.6"/><ellipse cx="100" cy="88" rx="13" ry="15" fill={c}/><rect x="89" y="103" width="22" height="32" rx="3" fill={c}/></g>),
+    f3_4: (<g><ellipse cx="100" cy="42" rx="16" ry="18" fill={c}/><rect x="88" y="60" width="24" height="42" rx="4" fill={c}/><line x1="100" y1="60" x2="75" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="60" x2="125" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="92" y="99" width="13" height="52" rx="3" fill={c}/><rect x="110" y="95" width="13" height="32" rx="3" fill={c} transform="rotate(75 116 111)"/><ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/><circle cx="50" cy="35" r="18" fill="none" stroke="#F59E0B" strokeWidth="2"/><text x="50" y="40" textAnchor="middle" fill="#F59E0B" fontSize="14" fontWeight="bold">7</text><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f3_5: (<g><ellipse cx="100" cy="40" rx="17" ry="19" fill={c}/><line x1="89" y1="37" x2="97" y2="37" stroke="#1F2937" strokeWidth="4" strokeLinecap="round"/><line x1="103" y1="37" x2="111" y2="37" stroke="#1F2937" strokeWidth="4" strokeLinecap="round"/><rect x="88" y="59" width="24" height="42" rx="4" fill={c}/><line x1="100" y1="59" x2="75" y2="79" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="59" x2="125" y2="79" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="92" y="98" width="13" height="52" rx="3" fill={c}/><rect x="108" y="93" width="13" height="35" rx="3" fill={c} transform="rotate(70 114 110)"/><ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/><circle cx="100" cy="40" r="28" fill="none" stroke="#F59E0B" strokeWidth="2" strokeDasharray="6"/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f3_6: (<g><ellipse cx="100" cy="42" rx="15" ry="17" fill={c}/><rect x="88" y="59" width="24" height="42" rx="4" fill={c}/><line x1="100" y1="59" x2="145" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="59" x2="55" y2="50" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="92" y="98" width="13" height="52" rx="3" fill={c}/><rect x="108" y="93" width="13" height="35" rx="3" fill={c} transform="rotate(70 114 110)"/><line x1="145" y1="50" x2="175" y2="55" stroke="#EF4444" strokeWidth="6"/><line x1="55" y1="50" x2="25" y2="55" stroke="#EF4444" strokeWidth="6"/><circle cx="175" cy="55" r="6" fill="#EF4444"/><circle cx="25" cy="55" r="6" fill="#EF4444"/><ellipse cx="99" cy="155" rx="10" ry="4" fill={c}/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f3_7: (<g><ellipse cx="62" cy="62" rx="14" ry="16" fill={c}/><rect x="65" y="75" width="62" height="16" rx="4" fill={c} transform="rotate(28 96 83)"/><line x1="72" y1="78" x2="52" y2="108" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="45" y="106" width="13" height="48" rx="3" fill={c}/><rect x="122" y="62" width="13" height="52" rx="3" fill={c} transform="rotate(28 128 88)"/><ellipse cx="52" cy="158" rx="10" ry="4" fill={c}/><path d="M40 165 L160 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f4_1: (<g><circle cx="50" cy="45" r="18" fill={c} opacity="0.35"/><circle cx="100" cy="32" r="18" fill={c} opacity="0.5"/><circle cx="150" cy="45" r="18" fill={c} opacity="0.35"/><circle cx="50" cy="115" r="18" fill={c} opacity="0.35"/><circle cx="100" cy="128" r="18" fill={c} opacity="0.5"/><circle cx="150" cy="115" r="18" fill={c} opacity="0.35"/><path d="M50 45 L100 32 L150 45 L150 115 L100 128 L50 115 Z" stroke={c} strokeWidth="3" fill="none"/><text x="100" y="85" textAnchor="middle" fill={c} fontSize="18" fontWeight="bold">1→6</text></g>),
+    f4_2: (<g><rect x="25" y="148" width="35" height="8" rx="2" fill="#D1D5DB"/><rect x="82" y="142" width="35" height="8" rx="2" fill="#D1D5DB"/><rect x="140" y="148" width="35" height="8" rx="2" fill="#D1D5DB"/><ellipse cx="100" cy="42" rx="14" ry="16" fill={c}/><rect x="88" y="58" width="24" height="32" rx="4" fill={c}/><line x1="100" y1="58" x2="68" y2="48" stroke={c} strokeWidth="6" strokeLinecap="round"/><line x1="100" y1="58" x2="132" y2="48" stroke={c} strokeWidth="6" strokeLinecap="round"/><rect x="78" y="87" width="12" height="32" rx="3" fill={c} transform="rotate(-25 84 103)"/><rect x="110" y="87" width="12" height="32" rx="3" fill={c} transform="rotate(25 116 103)"/><path d="M42 138 Q60 95 100 125 Q140 95 158 138" stroke="#F59E0B" strokeWidth="3" fill="none" strokeDasharray="5"/></g>),
+    f4_3: (<g><circle cx="45" cy="40" r="22" fill="#EF4444" opacity="0.75"/><circle cx="155" cy="40" r="22" fill="#3B82F6" opacity="0.75"/><circle cx="100" cy="148" r="22" fill="#10B981" opacity="0.75"/><ellipse cx="100" cy="82" rx="14" ry="16" fill={c}/><rect x="88" y="98" width="24" height="32" rx="4" fill={c}/><line x1="100" y1="98" x2="78" y2="112" stroke={c} strokeWidth="6" strokeLinecap="round"/><line x1="100" y1="98" x2="122" y2="112" stroke={c} strokeWidth="6" strokeLinecap="round"/></g>),
+    f4_4: (<g><rect x="20" y="142" width="160" height="22" rx="3" fill="#22C55E" opacity="0.5"/><ellipse cx="78" cy="48" rx="14" ry="16" fill={c}/><rect x="66" y="64" width="24" height="35" rx="4" fill={c}/><line x1="78" y1="64" x2="56" y2="78" stroke={c} strokeWidth="6" strokeLinecap="round"/><line x1="78" y1="64" x2="100" y2="78" stroke={c} strokeWidth="6" strokeLinecap="round"/><rect x="56" y="96" width="12" height="35" rx="3" fill={c} transform="rotate(-22 62 113)"/><rect x="88" y="96" width="12" height="42" rx="3" fill={c}/><circle cx="148" cy="115" r="18" fill="white" stroke="#1F2937" strokeWidth="2"/><ellipse cx="95" cy="140" rx="10" ry="4" fill={c}/></g>),
+    f4_5: (<g><ellipse cx="100" cy="42" rx="16" ry="18" fill={c}/><rect x="88" y="60" width="24" height="45" rx="4" fill={c}/><line x1="100" y1="60" x2="75" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/><line x1="100" y1="60" x2="125" y2="80" stroke={c} strokeWidth="7" strokeLinecap="round"/><rect x="82" y="102" width="13" height="48" rx="3" fill={c}/><rect x="105" y="102" width="13" height="48" rx="3" fill={c}/><path d="M30 82 L68 82" stroke="#EF4444" strokeWidth="8" strokeLinecap="round"/><polygon points="68,82 55,72 55,92" fill="#EF4444"/><path d="M170 82 L132 82" stroke="#EF4444" strokeWidth="8" strokeLinecap="round"/><polygon points="132,82 145,72 145,92" fill="#EF4444"/><path d="M60 165 L140 165" stroke="#D1D5DB" strokeWidth="3"/></g>),
+    f4_6: (<g><line x1="22" y1="142" x2="178" y2="142" stroke="#F59E0B" strokeWidth="6"/><circle cx="22" cy="142" r="10" fill="#92400E"/><circle cx="178" cy="142" r="10" fill="#92400E"/><ellipse cx="100" cy="48" rx="14" ry="16" fill={c}/><rect x="88" y="64" width="24" height="38" rx="4" fill={c}/><line x1="100" y1="64" x2="58" y2="52" stroke={c} strokeWidth="6" strokeLinecap="round"/><line x1="100" y1="64" x2="142" y2="52" stroke={c} strokeWidth="6" strokeLinecap="round"/><rect x="88" y="100" width="12" height="38" rx="3" fill={c}/><rect x="100" y="100" width="12" height="36" rx="3" fill={c}/></g>),
+    f4_7: (<g><rect x="32" y="45" width="136" height="105" rx="10" fill="none" stroke={c} strokeWidth="5"/><text x="100" y="88" textAnchor="middle" fill={c} fontSize="20" fontWeight="bold">TESTE</text><text x="100" y="112" textAnchor="middle" fill={c} fontSize="15">FINAL</text><circle cx="100" cy="138" r="14" fill="#10B981"/><path d="M93 138 L98 143 L108 133" stroke="white" strokeWidth="4" fill="none" strokeLinecap="round"/><circle cx="52" cy="32" r="10" fill="#F59E0B"/><circle cx="148" cy="32" r="10" fill="#F59E0B"/></g>)
   };
   
   return (
     <svg viewBox="0 0 200 180" className="w-full h-40 mb-3">
-      {illustrations[exerciseId] || (
-        <text x="100" y="90" textAnchor="middle" fill="#6B7280">Exercício</text>
-      )}
+      {illustrations[exerciseId] || (<text x="100" y="90" textAnchor="middle" fill="#6B7280">Exercício</text>)}
     </svg>
   );
 };
 
-// SISTEMA DE VOZ MELHORADO
+// SISTEMA DE VOZ
 const useVoiceSystem = () => {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [voiceReady, setVoiceReady] = useState(false);
   const [voiceError, setVoiceError] = useState(null);
-  const utteranceRef = useRef(null);
   const voiceQueueRef = useRef([]);
   const isSpeakingRef = useRef(false);
   
@@ -827,21 +756,16 @@ const useVoiceSystem = () => {
     if ('speechSynthesis' in window) {
       const loadVoices = () => {
         const voices = window.speechSynthesis.getVoices();
-        if (voices.length > 0) {
-          setVoiceReady(true);
-        }
+        if (voices.length > 0) setVoiceReady(true);
       };
-      
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
-      
       const keepAlive = setInterval(() => {
         if (window.speechSynthesis.speaking) {
           window.speechSynthesis.pause();
           window.speechSynthesis.resume();
         }
       }, 5000);
-      
       return () => clearInterval(keepAlive);
     } else {
       setVoiceError('O seu navegador não suporta voz.');
@@ -850,79 +774,30 @@ const useVoiceSystem = () => {
   
   const speak = useCallback((text, priority = false) => {
     if (!voiceEnabled || !voiceReady) return;
-    
-    if (priority) {
-      window.speechSynthesis.cancel();
-      voiceQueueRef.current = [];
-    }
-    
+    if (priority) { window.speechSynthesis.cancel(); voiceQueueRef.current = []; }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-PT';
     utterance.rate = 0.85;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-    
     const voices = window.speechSynthesis.getVoices();
-    const ptVoice = voices.find(v => v.lang === 'pt-PT') || 
-                    voices.find(v => v.lang === 'pt-BR') ||
-                    voices.find(v => v.lang.startsWith('pt')) ||
-                    voices[0];
+    const ptVoice = voices.find(v => v.lang === 'pt-PT') || voices.find(v => v.lang === 'pt-BR') || voices.find(v => v.lang.startsWith('pt')) || voices[0];
     if (ptVoice) utterance.voice = ptVoice;
-    
-    utterance.onend = () => {
-      isSpeakingRef.current = false;
-      if (voiceQueueRef.current.length > 0) {
-        const next = voiceQueueRef.current.shift();
-        speak(next);
-      }
-    };
-    
-    utterance.onerror = (e) => {
-      console.error('Erro de voz:', e);
-      isSpeakingRef.current = false;
-    };
-    
-    if (isSpeakingRef.current && !priority) {
-      voiceQueueRef.current.push(text);
-      return;
-    }
-    
+    utterance.onend = () => { isSpeakingRef.current = false; if (voiceQueueRef.current.length > 0) speak(voiceQueueRef.current.shift()); };
+    utterance.onerror = () => { isSpeakingRef.current = false; };
+    if (isSpeakingRef.current && !priority) { voiceQueueRef.current.push(text); return; }
     isSpeakingRef.current = true;
-    
-    setTimeout(() => {
-      try {
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {
-        console.error('Erro ao falar:', e);
-        setVoiceError('Erro de voz. Atualize a página.');
-      }
-    }, 100);
-    
+    setTimeout(() => { try { window.speechSynthesis.speak(utterance); } catch (e) { setVoiceError('Erro de voz.'); } }, 100);
   }, [voiceEnabled, voiceReady]);
   
-  const stopSpeaking = useCallback(() => {
-    window.speechSynthesis.cancel();
-    voiceQueueRef.current = [];
-    isSpeakingRef.current = false;
-  }, []);
-  
-  const enableVoice = useCallback(() => {
-    const testUtterance = new SpeechSynthesisUtterance('');
-    testUtterance.volume = 0;
-    window.speechSynthesis.speak(testUtterance);
-    setVoiceEnabled(true);
-    setVoiceError(null);
-  }, []);
-  
-  const disableVoice = useCallback(() => {
-    stopSpeaking();
-    setVoiceEnabled(false);
-  }, [stopSpeaking]);
+  const stopSpeaking = useCallback(() => { window.speechSynthesis.cancel(); voiceQueueRef.current = []; isSpeakingRef.current = false; }, []);
+  const enableVoice = useCallback(() => { const t = new SpeechSynthesisUtterance(''); t.volume = 0; window.speechSynthesis.speak(t); setVoiceEnabled(true); setVoiceError(null); }, []);
+  const disableVoice = useCallback(() => { stopSpeaking(); setVoiceEnabled(false); }, [stopSpeaking]);
   
   return { voiceEnabled, voiceReady, voiceError, speak, stopSpeaking, enableVoice, disableVoice };
 };
 
+// APLICAÇÃO PRINCIPAL
 function TreinoProprioceptivo() {
+  const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('program');
   const [currentWeek, setCurrentWeek] = useState(1);
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
@@ -933,6 +808,25 @@ function TreinoProprioceptivo() {
   const lastCueIndexRef = useRef(-1);
   
   const { voiceEnabled, voiceReady, voiceError, speak, stopSpeaking, enableVoice, disableVoice } = useVoiceSystem();
+  
+  // Verificar se utilizador já aceitou termos
+  useEffect(() => {
+    const savedUser = localStorage.getItem('treino_proprioceptivo_user');
+    if (savedUser) {
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch (e) {
+        localStorage.removeItem('treino_proprioceptivo_user');
+      }
+    }
+  }, []);
+  
+  const handleLogout = () => {
+    if (confirm('Tem a certeza que deseja sair? Terá de aceitar os termos novamente.')) {
+      localStorage.removeItem('treino_proprioceptivo_user');
+      setUser(null);
+    }
+  };
   
   const getCurrentPhase = () => {
     if (currentWeek <= 6) return PROGRAM_DATA.phase1;
@@ -952,89 +846,63 @@ function TreinoProprioceptivo() {
       const interval = Math.floor(totalDuration / (cues.length + 1));
       const elapsed = totalDuration - timer;
       const cueIndex = Math.floor(elapsed / interval) - 1;
-      
       if (timer === totalDuration) lastCueIndexRef.current = -1;
-      
-      if (timer === 30 && totalDuration > 40) {
-        speak('Trinta segundos. Continue assim.');
-      } else if (timer === 15) {
-        speak('Quinze segundos. Quase a terminar.');
-      } else if (timer === 10) {
-        speak('Dez segundos!');
-      } else if (timer === 5) {
-        speak('Cinco!');
-      } else if (timer === 3) {
-        speak('Três!');
-      } else if (cueIndex >= 0 && cueIndex < cues.length && cueIndex !== lastCueIndexRef.current) {
-        lastCueIndexRef.current = cueIndex;
-        speak(cues[cueIndex]);
-      }
+      if (timer === 30 && totalDuration > 40) speak('Trinta segundos. Continue assim.');
+      else if (timer === 15) speak('Quinze segundos. Quase a terminar.');
+      else if (timer === 10) speak('Dez segundos!');
+      else if (timer === 5) speak('Cinco!');
+      else if (timer === 3) speak('Três!');
+      else if (cueIndex >= 0 && cueIndex < cues.length && cueIndex !== lastCueIndexRef.current) { lastCueIndexRef.current = cueIndex; speak(cues[cueIndex]); }
     }
   }, [timer, isTraining, isPaused, voiceEnabled, currentExercise, speak]);
   
   useEffect(() => {
     if (isTraining && !isPaused && timer > 0) {
       timerRef.current = setInterval(() => {
-        setTimer(prev => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current);
-            speak('Tempo! Descanse um pouco.', true);
-            return 0;
-          }
-          return prev - 1;
-        });
+        setTimer(prev => { if (prev <= 1) { clearInterval(timerRef.current); speak('Tempo! Descanse um pouco.', true); return 0; } return prev - 1; });
       }, 1000);
     }
     return () => clearInterval(timerRef.current);
   }, [isTraining, isPaused, timer, speak]);
   
-  const startExercise = () => {
-    lastCueIndexRef.current = -1;
-    setTimer(currentExercise.duration);
-    setIsTraining(true);
-    setIsPaused(false);
-    speak(`${currentExercise.name}. ${currentExercise.duration} segundos. ${currentExercise.description}`, true);
-  };
-  
+  const startExercise = () => { lastCueIndexRef.current = -1; setTimer(currentExercise.duration); setIsTraining(true); setIsPaused(false); speak(`${currentExercise.name}. ${currentExercise.duration} segundos. ${currentExercise.description}`, true); };
   const pauseExercise = () => { setIsPaused(true); speak('Pausa.', true); };
   const resumeExercise = () => { setIsPaused(false); speak('Continuar. ' + currentExercise.cues[0], true); };
   const resetExercise = () => { setTimer(0); setIsTraining(false); setIsPaused(false); stopSpeaking(); };
-  
-  const nextExercise = () => {
-    stopSpeaking();
-    if (currentExerciseIndex < currentExercises.length - 1) {
-      setCurrentExerciseIndex(prev => prev + 1);
-      setTimer(0); setIsTraining(false); setIsPaused(false);
-    } else {
-      speak('Parabéns! Sessão completa! Excelente trabalho.', true);
-      setIsTraining(false); setCurrentExerciseIndex(0);
-    }
-  };
-  
+  const nextExercise = () => { stopSpeaking(); if (currentExerciseIndex < currentExercises.length - 1) { setCurrentExerciseIndex(prev => prev + 1); setTimer(0); setIsTraining(false); setIsPaused(false); } else { speak('Parabéns! Sessão completa! Excelente trabalho.', true); setIsTraining(false); setCurrentExerciseIndex(0); } };
   const formatTime = (s) => Math.floor(s/60) + ':' + (s%60).toString().padStart(2,'0');
-
   const getPhaseColor = (week) => {
     if (week <= 6) return { bg: 'bg-indigo-100', border: 'border-indigo-300', text: 'text-indigo-700', fill: 'bg-indigo-500' };
     if (week <= 12) return { bg: 'bg-emerald-100', border: 'border-emerald-300', text: 'text-emerald-700', fill: 'bg-emerald-500' };
     if (week <= 18) return { bg: 'bg-amber-100', border: 'border-amber-300', text: 'text-amber-700', fill: 'bg-amber-500' };
     return { bg: 'bg-red-100', border: 'border-red-300', text: 'text-red-700', fill: 'bg-red-500' };
   };
-
   const colors = getPhaseColor(currentWeek);
+
+  // Mostrar disclaimer se utilizador não aceitou
+  if (!user) {
+    return <DisclaimerScreen onAccept={setUser} />;
+  }
 
   return (
     <div className="min-h-screen bg-white text-gray-800">
       <header className="bg-gray-100 border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md">
-              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="5" r="3"/><path d="M12 8v8m-4 4l4-4 4 4"/>
-              </svg>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md">
+                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="5" r="3"/><path d="M12 8v8m-4 4l4-4 4 4"/>
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-xl font-black tracking-tight text-gray-900">TREINO PROPRIOCEPTIVO</h1>
+                <p className="text-gray-500 text-xs">Escola de Lisboa - APTCFY-JF Areeiro</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-black tracking-tight text-gray-900">TREINO SEMANAL PROPRIOCEPTIVO</h1>
-              <p className="text-gray-500 text-xs">Programa 6 Meses | 24 Semanas | v3.0</p>
+            <div className="text-right">
+              <p className="text-xs text-gray-500">Olá, <span className="font-medium text-gray-700">{user.nome.split(' ')[0]}</span></p>
+              <button onClick={handleLogout} className="text-xs text-red-500 hover:text-red-700">Sair</button>
             </div>
           </div>
           
@@ -1071,25 +939,15 @@ function TreinoProprioceptivo() {
               </div>
             </section>
             
-            <section className="bg-gray-50 rounded-2xl p-5 border border-gray-200">
-              <h2 className="text-lg font-bold mb-4 text-gray-800">⭐ Benefícios do Programa</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[{i:'🛡️',t:'Menos Lesões'},{i:'⚡',t:'Reações Rápidas'},{i:'🎯',t:'Mais Precisão'},{i:'🏆',t:'Melhor Desempenho'},{i:'🔧',t:'Recuperação'},{i:'🧘',t:'Conhecer o Corpo'},{i:'💪',t:'Mais Estabilidade'},{i:'🧓',t:'Evitar Quedas'}].map((b,i) => (
-                  <div key={i} className="bg-white rounded-lg p-2 text-center border border-gray-100 shadow-sm">
-                    <div className="text-xl">{b.i}</div>
-                    <div className="text-[10px] font-medium text-gray-700">{b.t}</div>
-                  </div>
-                ))}
-              </div>
-            </section>
-            
             <section className="bg-amber-50 rounded-2xl p-5 border border-amber-200">
-              <h2 className="text-lg font-bold mb-3 text-amber-800">💡 Dicas Importantes</h2>
-              <ul className="text-sm text-amber-900 space-y-2">
-                <li><strong>Não tem BOSU?</strong> Use almofadas empilhadas, toalhas dobradas, ou um colchão fino.</li>
-                <li><strong>Muito difícil numa perna?</strong> Toque ligeiramente num apoio com os dedos, ou encoste-se a uma parede.</li>
-                <li><strong>Muito fácil?</strong> Feche os olhos, use superfície mais instável, ou adicione peso.</li>
-                <li><strong>Segurança primeiro:</strong> Treine sempre perto de um apoio nas primeiras vezes.</li>
+              <h2 className="text-lg font-bold mb-3 text-amber-800">⚠️ Aviso Importante</h2>
+              <p className="text-sm text-amber-900 mb-3">
+                Esta aplicação tem caráter <strong>exclusivamente informativo</strong>. Não substitui aconselhamento médico ou terapêutico profissional.
+              </p>
+              <ul className="text-sm text-amber-900 space-y-1">
+                <li>• Consulte um médico antes de iniciar qualquer programa de exercício</li>
+                <li>• Pare imediatamente se sentir dor ou desconforto</li>
+                <li>• Adapte os exercícios às suas capacidades</li>
               </ul>
             </section>
           </div>
@@ -1098,10 +956,7 @@ function TreinoProprioceptivo() {
         {activeTab === 'program' && (
           <div className="space-y-5 fade-in">
             <div className="bg-gray-50 rounded-2xl p-5 border border-gray-200">
-              <div className="flex justify-between items-center mb-3">
-                <h2 className="font-bold text-gray-800 text-sm">Escolha a Semana (1-24)</h2>
-                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">🔓 Todas Abertas</span>
-              </div>
+              <h2 className="font-bold text-gray-800 text-sm mb-3">Escolha a Semana (1-24)</h2>
               <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
                 {Array.from({length:24},(_,i)=>i+1).map(w => {
                   const wColors = getPhaseColor(w);
@@ -1113,18 +968,11 @@ function TreinoProprioceptivo() {
                   );
                 })}
               </div>
-              <div className="flex flex-wrap gap-3 mt-3 text-[10px]">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-500"></span>Bases (1-6)</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500"></span>Desafios (7-12)</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500"></span>Avançado (13-18)</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500"></span>Excelência (19-24)</span>
-              </div>
             </div>
             
             <div className={colors.bg + ' ' + colors.border + ' rounded-2xl p-4 border'}>
               <h2 className={'text-lg font-bold ' + colors.text}>{currentPhase.name}</h2>
               <p className="text-gray-600 text-xs">Semana {currentWeek} | {currentPhase.focus}</p>
-              <p className="text-gray-700 text-xs mt-1">{currentPhase.description}</p>
             </div>
             
             <div className="grid sm:grid-cols-2 gap-3">
@@ -1139,13 +987,7 @@ function TreinoProprioceptivo() {
                   </div>
                   <ExerciseIllustration exerciseId={ex.id} />
                   <p className="text-xs text-gray-600 mb-2">{ex.description}</p>
-                  <div className="flex flex-wrap gap-1 mb-2">
-                    {ex.muscles.map((m,j) => <span key={j} className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[10px]">{m}</span>)}
-                  </div>
                   {ex.equipment && <p className="text-[10px] text-gray-500 mb-2">🔧 {ex.equipment}</p>}
-                  <div className="text-[10px] text-amber-700 bg-amber-50 rounded p-1.5 mb-2">
-                    💡 {ex.cues.slice(0,2).join(' • ')}
-                  </div>
                   {(ex.easier || ex.harder) && (
                     <div className="grid grid-cols-2 gap-2 text-[10px]">
                       {ex.easier && <div className="bg-blue-50 text-blue-700 rounded p-1.5">😌 <strong>Mais fácil:</strong> {ex.easier}</div>}
@@ -1169,21 +1011,11 @@ function TreinoProprioceptivo() {
                     {Array.from({length:24},(_,i)=><option key={i+1} value={i+1}>Semana {i+1}</option>)}
                   </select>
                 </div>
-                
-                <div className="flex flex-col items-end gap-1">
-                  <button onClick={() => voiceEnabled ? disableVoice() : enableVoice()}
-                    className={'px-4 py-2 rounded-lg text-xs font-medium border transition-all ' + (voiceEnabled ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200')}>
-                    {voiceEnabled ? '🔊 Voz Ligada' : '🔇 Ligar Voz'}
-                  </button>
-                  {voiceError && <span className="text-[10px] text-red-500">{voiceError}</span>}
-                </div>
+                <button onClick={() => voiceEnabled ? disableVoice() : enableVoice()}
+                  className={'px-4 py-2 rounded-lg text-xs font-medium border transition-all ' + (voiceEnabled ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200')}>
+                  {voiceEnabled ? '🔊 Voz Ligada' : '🔇 Ligar Voz'}
+                </button>
               </div>
-              
-              {!voiceEnabled && (
-                <div className="mt-3 p-2 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700">
-                  💡 Clique em "Ligar Voz" para ouvir instruções durante o exercício. No telemóvel, verifique que o volume está alto.
-                </div>
-              )}
             </div>
             
             <div className={colors.bg + ' ' + colors.border + ' rounded-2xl overflow-hidden border-2'}>
@@ -1206,10 +1038,6 @@ function TreinoProprioceptivo() {
                   <div>
                     <ExerciseIllustration exerciseId={currentExercise.id} />
                     <p className="text-gray-600 text-sm">{currentExercise.description}</p>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {currentExercise.muscles.map((m,i) => <span key={i} className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs">{m}</span>)}
-                    </div>
-                    {currentExercise.equipment && <p className="text-xs text-gray-500 mt-2">🔧 {currentExercise.equipment}</p>}
                   </div>
                   <div className="space-y-3">
                     <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
@@ -1234,34 +1062,15 @@ function TreinoProprioceptivo() {
                 
                 <div className="flex flex-wrap gap-2 mt-5 justify-center">
                   {!isTraining ? (
-                    <button onClick={startExercise} className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold shadow-md text-sm transition-all">
-                      ▶️ Começar
-                    </button>
+                    <button onClick={startExercise} className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold shadow-md text-sm transition-all">▶️ Começar</button>
                   ) : (
                     <React.Fragment>
-                      <button onClick={isPaused ? resumeExercise : pauseExercise} className="px-4 py-2 bg-amber-100 text-amber-700 border border-amber-300 rounded-xl font-medium text-sm">
-                        {isPaused ? '▶️ Continuar' : '⏸️ Pausa'}
-                      </button>
+                      <button onClick={isPaused ? resumeExercise : pauseExercise} className="px-4 py-2 bg-amber-100 text-amber-700 border border-amber-300 rounded-xl font-medium text-sm">{isPaused ? '▶️ Continuar' : '⏸️ Pausa'}</button>
                       <button onClick={resetExercise} className="px-4 py-2 bg-red-100 text-red-700 border border-red-300 rounded-xl font-medium text-sm">🔄 Recomeçar</button>
                     </React.Fragment>
                   )}
-                  <button onClick={nextExercise} className="px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl font-bold shadow-md text-sm transition-all">
-                    Próximo ➡️
-                  </button>
+                  <button onClick={nextExercise} className="px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl font-bold shadow-md text-sm transition-all">Próximo ➡️</button>
                 </div>
-              </div>
-            </div>
-            
-            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200">
-              <h3 className="font-bold mb-2 text-xs text-gray-800">Exercícios da Sessão</h3>
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
-                {currentExercises.map((ex,i) => (
-                  <button key={ex.id} onClick={() => {setCurrentExerciseIndex(i); resetExercise();}}
-                    className={'p-2 rounded-lg text-center transition-all border ' + (currentExerciseIndex===i ? colors.fill + ' text-white' : i<currentExerciseIndex ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50')}>
-                    <div className="font-bold text-sm">{i+1}</div>
-                    <div className="text-[8px] truncate">{ex.name.split(' ')[0]}</div>
-                  </button>
-                ))}
               </div>
             </div>
           </div>
@@ -1271,44 +1080,13 @@ function TreinoProprioceptivo() {
           <div className="space-y-5 fade-in">
             <div className="bg-gray-50 rounded-2xl p-5 border border-gray-200">
               <h2 className="text-lg font-bold mb-4 text-gray-800">🎙️ Guia de Voz</h2>
-              
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
-                <h3 className="font-bold text-blue-800 text-sm mb-2">ℹ️ Como Funciona a Voz</h3>
+                <h3 className="font-bold text-blue-800 text-sm mb-2">Como Funciona</h3>
                 <ul className="text-xs text-blue-700 space-y-1">
                   <li>• No início: diz o nome e explica o exercício</li>
                   <li>• Durante: vai lembrando os pontos importantes</li>
                   <li>• Avisa quando faltam 30, 15, 10, 5 e 3 segundos</li>
-                  <li>• No fim: diz para descansar</li>
                 </ul>
-              </div>
-              
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
-                <h3 className="font-bold text-amber-800 text-sm mb-2">📱 Não ouve no telemóvel?</h3>
-                <ul className="text-xs text-amber-700 space-y-1">
-                  <li>• Verifique que o volume está alto</li>
-                  <li>• Desligue o modo silencioso</li>
-                  <li>• Clique em "Ligar Voz" antes de começar</li>
-                  <li>• Tente atualizar a página</li>
-                  <li>• Use o Chrome atualizado</li>
-                </ul>
-              </div>
-              
-              <div className={colors.bg + ' border ' + colors.border + ' rounded-xl p-3'}>
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className={'font-bold text-sm ' + colors.text}>{currentPhase.name}</h3>
-                  <button onClick={() => speak('Bem-vindos à sessão. Hoje: ' + currentPhase.focus, true)}
-                    className="px-3 py-1 bg-white text-gray-700 rounded text-xs border hover:bg-gray-50">🔊 Testar</button>
-                </div>
-                
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {currentPhase.exercises.map((ex,i) => (
-                    <div key={ex.id} className="bg-white rounded-lg p-2 flex justify-between items-center border border-gray-100 text-xs">
-                      <span className="font-medium">{i+1}. {ex.name}</span>
-                      <button onClick={() => speak(ex.name + '. ' + ex.description + '. Lembre-se: ' + ex.cues.slice(0,2).join('. '), true)}
-                        className="px-2 py-1 bg-gray-100 rounded hover:bg-gray-200">🔊</button>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </div>
@@ -1316,14 +1094,9 @@ function TreinoProprioceptivo() {
       </main>
       
       <footer className="bg-gray-100 border-t border-gray-200 mt-8 py-4">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap justify-between items-center text-[10px] text-gray-500">
-          <p>Treino Proprioceptivo v3.0 | 24 Semanas | Linguagem Simples</p>
-          <div className="flex gap-1">
-            <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded">F1</span>
-            <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded">F2</span>
-            <span className="px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded">F3</span>
-            <span className="px-1.5 py-0.5 bg-red-100 text-red-700 rounded">F4</span>
-          </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center text-[10px] text-gray-500">
+          <p className="mb-1">Treino Proprioceptivo v4.0 | Escola de Lisboa - APTCFY-JF Areeiro</p>
+          <p>⚠️ Aplicação exclusivamente informativa. Não substitui aconselhamento médico ou terapêutico.</p>
         </div>
       </footer>
     </div>
